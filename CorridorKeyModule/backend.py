@@ -20,7 +20,21 @@ DEFAULT_IMG_SIZE = 2048
 
 BACKEND_ENV_VAR = "CORRIDORKEY_BACKEND"
 VALID_BACKENDS = ("auto", "torch", "mlx")
+PRECISION_ENV_VAR = "CORRIDORKEY_PRECISION"
+VALID_PRECISIONS = ("auto", "float32", "float16", "bfloat16")
 
+
+def resolve_precision(requested: str | None = None) -> str:
+    """Resolve precision: explicit arg > env var > auto."""
+    if requested is None or requested.lower() == "auto":
+        precision = os.environ.get(PRECISION_ENV_VAR, "auto").lower()
+    else:
+        precision = requested.lower()
+
+    if precision not in VALID_PRECISIONS:
+        raise RuntimeError(f"Unknown precision '{precision}'. Valid: {', '.join(VALID_PRECISIONS)}")
+
+    return precision
 
 def resolve_backend(requested: str | None = None) -> str:
     """Resolve backend: CLI flag > env var > auto-detect.
@@ -206,9 +220,11 @@ def create_engine(
     backend: str | None = None,
     device: str | None = None,
     img_size: int = DEFAULT_IMG_SIZE,
+    precision: str | None = None,
 ):
     """Factory: returns an engine with process_frame() matching the Torch contract."""
     backend = resolve_backend(backend)
+    precision = resolve_precision(precision)
 
     if backend == "mlx":
         ckpt = _discover_checkpoint(MLX_EXT)
@@ -221,5 +237,10 @@ def create_engine(
         ckpt = _discover_checkpoint(TORCH_EXT)
         from CorridorKeyModule.inference_engine import CorridorKeyEngine
 
-        logger.info("Torch engine loaded: %s (device=%s)", ckpt.name, device)
-        return CorridorKeyEngine(checkpoint_path=str(ckpt), device=device or "cpu", img_size=img_size)
+        logger.info("Torch engine loaded: %s (device=%s, precision=%s)", ckpt.name, device, precision)
+        return CorridorKeyEngine(
+            checkpoint_path=str(ckpt),
+            device=device or "cpu",
+            img_size=img_size,
+            precision=precision,
+        )

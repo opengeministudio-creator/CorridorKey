@@ -495,7 +495,7 @@ def run_videomama(clips: list[ClipEntry], chunk_size: int = 50, device: str | No
             traceback.print_exc()
 
 
-def run_inference(clips, device=None, backend=None, max_frames=None):
+def run_inference(clips, device=None, backend=None, precision=None, max_frames=None):
     ready_clips = [c for c in clips if c.input_asset and c.alpha_asset]
 
     if not ready_clips:
@@ -566,7 +566,7 @@ def run_inference(clips, device=None, backend=None, max_frames=None):
         device = resolve_device()
     from CorridorKeyModule.backend import create_engine
 
-    engine = create_engine(backend=backend, device=device)
+    engine = create_engine(backend=backend, device=device, precision=precision)
 
     for clip in ready_clips:
         logger.info(f"Running Inference on: {clip.name}")
@@ -901,6 +901,12 @@ if __name__ == "__main__":
         help="Inference backend (default: auto-detect MLX on Apple Silicon, else Torch)",
     )
     parser.add_argument(
+        "--precision",
+        choices=["auto", "float32", "float16", "bfloat16"],
+        default="auto",
+        help="Torch precision (default: auto uses float16 on CUDA, float32 otherwise)",
+    )
+    parser.add_argument(
         "--max-frames",
         type=int,
         default=None,
@@ -919,7 +925,13 @@ if __name__ == "__main__":
         generate_alphas(clips, device=device)
     elif args.action == "run_inference":
         clips = scan_clips()
-        run_inference(clips, device=device, backend=args.backend, max_frames=args.max_frames)
+        run_inference(
+            clips,
+            device=device,
+            backend=args.backend,
+            precision=args.precision,
+            max_frames=args.max_frames,
+        )
     elif args.action == "wizard":
         if not args.win_path:
             print("Error: --win_path required for wizard.")
