@@ -204,3 +204,29 @@ CorridorKey integrates several open-source modules for Alpha Hint generation. We
 *   **VideoMaMa:** Developed by the CVLAB at KAIST. The VideoMaMa architecture is utilized within the `VideoMaMaInferenceModule`. Their code is released under the [Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/), and their specific foundation model checkpoints (`dino_projection_mlp.pth`, `unet/*`) are subject to the [Stability AI Community License](https://stability.ai/license). You can find their source repository here: [cvlab-kaist/VideoMaMa](https://github.com/cvlab-kaist/VideoMaMa).
 
 By using these optional modules, you agree to abide by their respective Non-Commercial licenses. Please review their repositories for full terms.
+
+## React Frontend (New)
+
+A new professional React dashboard is available in `frontend/`.
+
+### Run frontend only
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+This launches CorridorKey Studio at `http://localhost:5173`.
+
+### Run everything for local testing (Docker Compose)
+
+The repository now includes a one-command Docker Compose setup that runs:
+- `mock-api` on `http://localhost:8000`
+- `frontend` on `http://localhost:5173`
+
+```bash
+docker compose up --build
+```
+
+The frontend is configured to call the mock API automatically in Compose via `VITE_API_BASE_URL=http://mock-api:8000`.
