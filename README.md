@@ -204,3 +204,36 @@ CorridorKey integrates several open-source modules for Alpha Hint generation. We
 *   **VideoMaMa:** Developed by the CVLAB at KAIST. The VideoMaMa architecture is utilized within the `VideoMaMaInferenceModule`. Their code is released under the [Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/), and their specific foundation model checkpoints (`dino_projection_mlp.pth`, `unet/*`) are subject to the [Stability AI Community License](https://stability.ai/license). You can find their source repository here: [cvlab-kaist/VideoMaMa](https://github.com/cvlab-kaist/VideoMaMa).
 
 By using these optional modules, you agree to abide by their respective Non-Commercial licenses. Please review their repositories for full terms.
+
+## Web Queue UI (Vite + FastAPI)
+
+This repository now includes a lightweight web queue for running jobs one-at-a-time and tracking status in real time.
+
+### Features
+- Queue jobs from a browser UI.
+- Single local worker executes jobs sequentially (no GPU contention by default).
+- Live status updates (`queued`, `running`, `completed`, `failed`, `cancelled`).
+- Remote server registry endpoint/UI to prepare for future distributed workers.
+
+### Local Development
+
+Backend API:
+```bash
+uv run uvicorn api.server:app --reload --host 0.0.0.0 --port 8000
+```
+
+Frontend:
+```bash
+cd web-ui
+npm install
+npm run dev
+```
+
+### Docker Test
+
+Build and run everything from repo root:
+```bash
+docker compose up --build
+```
+
+Open: `http://localhost:8000`
