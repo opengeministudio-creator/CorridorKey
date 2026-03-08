@@ -174,6 +174,25 @@ MLX uses img_size=2048 by default (same as Torch).
 - **"MLX requires Apple Silicon"** — MLX only works on M1+ Macs
 - **Auto picked Torch unexpectedly** — set `CORRIDORKEY_BACKEND=mlx` explicitly
 
+
+## Experimental Web Job UI (Vite + FastAPI)
+
+You can now run a lightweight browser UI that submits natural-language jobs to a backend queue engine.
+
+1. Start the API server (from repo root):
+```bash
+uv run uvicorn backend.web_app:app --host 0.0.0.0 --port 8000 --reload
+```
+
+2. In another terminal, start the Vite frontend:
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://127.0.0.1:5173`. The UI can launch jobs, show queue/running/completed states, and auto-queue follow-up jobs based on prompt text (for example prompts that include `then` or `queue`).
+
 ## Advanced Usage
 
 For developers looking for more details on the specifics of what is happening in the CorridorKey engine, check out the README in the `/CorridorKeyModule` folder. We also have a dedicated handover document outlining the pipeline architecture for AI assistants in `/docs/LLM_HANDOVER.md`.
