@@ -1,0 +1,18 @@
+services:
+  mock-api:
+    build:
+      context: ./mock_api
+    container_name: corridorkey-mock-api
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: corridorkey-frontend
+    depends_on:
+      - mock-api
+    environment:
+      - VITE_API_BASE_URL=http://mock-api:8000
+    ports:
+      - "5173:5173"

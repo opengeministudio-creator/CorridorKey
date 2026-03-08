@@ -74,6 +74,20 @@ a {
   margin-bottom: 0.25rem;
 }
 
+
+.api-status {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+}
+
+.api-status.online {
+  color: #7de4b3;
+}
+
+.api-status.offline {
+  color: #f8d58d;
+}
+
 button {
   background: linear-gradient(90deg, #4b6df5, #6a89ff);
   color: #fff;
