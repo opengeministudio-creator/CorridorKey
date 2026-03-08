@@ -1,0 +1,15 @@
+body { margin: 0; font-family: Inter, Arial, sans-serif; background: #0d1117; color: #f1f5f9; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 24px; }
+.job-form { display: flex; gap: 8px; margin: 16px 0 24px; }
+input { flex: 1; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background: #020617; color: #e2e8f0; }
+button { padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background: #2563eb; color: white; cursor: pointer; }
+.jobs { list-style: none; padding: 0; display: grid; gap: 10px; }
+.job-card { background: #111827; border: 1px solid #334155; border-radius: 10px; padding: 12px; }
+.row { display: flex; justify-content: space-between; gap: 8px; }
+.badge { text-transform: uppercase; font-size: 11px; padding: 3px 7px; border-radius: 999px; }
+.badge.queued { background: #374151; }
+.badge.running { background: #1d4ed8; }
+.badge.completed { background: #047857; }
+.badge.failed { background: #b91c1c; }
+.badge.cancelled { background: #6b7280; }
+.err { color: #fca5a5; }
