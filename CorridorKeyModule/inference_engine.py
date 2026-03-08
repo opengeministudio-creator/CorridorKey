@@ -14,17 +14,42 @@ from .core.model_transformer import GreenFormer
 
 class CorridorKeyEngine:
     def __init__(
-        self, checkpoint_path: str, device: str = "cpu", img_size: int = 2048, use_refiner: bool = True
+        self,
+        checkpoint_path: str,
+        device: str = "cpu",
+        img_size: int = 2048,
+        use_refiner: bool = True,
+        precision: str = "auto",
     ) -> None:
         self.device = torch.device(device)
         self.img_size = img_size
         self.checkpoint_path = checkpoint_path
         self.use_refiner = use_refiner
+        self.precision = precision.lower()
+        self.model_dtype, self.autocast_dtype = self._resolve_precision()
 
         self.mean = np.array([0.485, 0.456, 0.406], dtype=np.float32).reshape(1, 1, 3)
         self.std = np.array([0.229, 0.224, 0.225], dtype=np.float32).reshape(1, 1, 3)
 
         self.model = self._load_model()
+
+    def _resolve_precision(self) -> tuple[torch.dtype, torch.dtype | None]:
+        if self.precision not in {"auto", "float32", "float16", "bfloat16"}:
+            raise ValueError(f"Unknown precision '{self.precision}'. Use: auto, float32, float16, bfloat16")
+
+        if self.precision == "float32":
+            return torch.float32, None
+
+        if self.precision == "float16":
+            return torch.float16, torch.float16
+
+        if self.precision == "bfloat16":
+            return torch.bfloat16, torch.bfloat16
+
+        # auto mode
+        if self.device.type == "cuda":
+            return torch.float16, torch.float16
+        return torch.float32, None
 
     def _load_model(self) -> GreenFormer:
         print(f"Loading CorridorKey from {self.checkpoint_path}...")
@@ -33,6 +58,8 @@ class CorridorKeyEngine:
             encoder_name="hiera_base_plus_224.mae_in1k_ft_in1k", img_size=self.img_size, use_refiner=self.use_refiner
         )
         model = model.to(self.device)
+        if self.model_dtype != torch.float32:
+            model = model.to(dtype=self.model_dtype)
         model.eval()
 
         # Load Weights
@@ -150,6 +177,8 @@ class CorridorKeyEngine:
         # 4. Prepare Tensor
         inp_np = np.concatenate([img_norm, mask_resized], axis=-1)  # [H, W, 4]
         inp_t = torch.from_numpy(inp_np.transpose((2, 0, 1))).float().unsqueeze(0).to(self.device)
+        if self.model_dtype != torch.float32:
+            inp_t = inp_t.to(dtype=self.model_dtype)
 
         # 5. Inference
         # Hook for Refiner Scaling
@@ -161,8 +190,11 @@ class CorridorKeyEngine:
 
             handle = self.model.refiner.register_forward_hook(scale_hook)
 
-        with torch.autocast(device_type=self.device.type, dtype=torch.float16):
+        if self.autocast_dtype is None:
             out = self.model(inp_t)
+        else:
+            with torch.autocast(device_type=self.device.type, dtype=self.autocast_dtype):
+                out = self.model(inp_t)
 
         if handle:
             handle.remove()

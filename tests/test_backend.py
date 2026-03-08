@@ -13,6 +13,8 @@ from CorridorKeyModule.backend import (
     _discover_checkpoint,
     _wrap_mlx_output,
     resolve_backend,
+    resolve_precision,
+    PRECISION_ENV_VAR,
 )
 
 # --- resolve_backend ---
@@ -153,3 +155,19 @@ class TestWrapMlxOutput:
         # (same behavior as Torch engine — linear_to_srgb doesn't clamp)
         for key in ("comp", "processed"):
             assert result[key].min() >= 0.0, f"{key} has negative values"
+
+
+class TestResolvePrecision:
+    def test_default_auto(self):
+        assert resolve_precision(None) == "auto"
+
+    def test_explicit_float32(self):
+        assert resolve_precision("float32") == "float32"
+
+    def test_env_var(self):
+        with mock.patch.dict(os.environ, {PRECISION_ENV_VAR: "float16"}):
+            assert resolve_precision(None) == "float16"
+
+    def test_unknown_precision_raises(self):
+        with pytest.raises(RuntimeError, match="Unknown precision"):
+            resolve_precision("fp8")

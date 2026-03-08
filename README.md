@@ -137,6 +137,22 @@ uv run python clip_manager.py --action wizard --win_path "V:\..."
 
 Priority: `--device` flag > `CORRIDORKEY_DEVICE` env var > auto-detect.
 
+## VRAM Optimization
+
+If you are close to GPU memory limits, switch the Torch inference precision to FP16:
+
+```bash
+uv run python clip_manager.py --action run_inference --backend torch --precision float16
+```
+
+You can also set it globally:
+
+```bash
+export CORRIDORKEY_PRECISION=float16
+```
+
+Precision priority: `--precision` flag > `CORRIDORKEY_PRECISION` env var > auto (`float16` on CUDA, `float32` elsewhere).
+
 **Mac users (Apple Silicon):** MPS support is experimental in PyTorch. If you encounter operator errors, set `PYTORCH_ENABLE_MPS_FALLBACK=1` to fall back to CPU for unsupported ops:
 ```bash
 export PYTORCH_ENABLE_MPS_FALLBACK=1

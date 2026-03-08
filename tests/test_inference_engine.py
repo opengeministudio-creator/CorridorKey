@@ -14,6 +14,7 @@ Why mock the model?
 from __future__ import annotations
 
 import numpy as np
+import pytest
 import torch
 
 # ---------------------------------------------------------------------------
@@ -169,3 +170,34 @@ class TestProcessFramePostProcessing:
 
         # Both should produce the same output
         np.testing.assert_allclose(result_2d["alpha"], result_3d["alpha"], atol=1e-5)
+
+
+class TestPrecisionResolution:
+    def test_auto_cpu_resolves_float32(self):
+        from CorridorKeyModule.inference_engine import CorridorKeyEngine
+
+        engine = object.__new__(CorridorKeyEngine)
+        engine.device = torch.device("cpu")
+        engine.precision = "auto"
+        model_dtype, autocast_dtype = CorridorKeyEngine._resolve_precision(engine)
+        assert model_dtype == torch.float32
+        assert autocast_dtype is None
+
+    def test_float16_resolves(self):
+        from CorridorKeyModule.inference_engine import CorridorKeyEngine
+
+        engine = object.__new__(CorridorKeyEngine)
+        engine.device = torch.device("cpu")
+        engine.precision = "float16"
+        model_dtype, autocast_dtype = CorridorKeyEngine._resolve_precision(engine)
+        assert model_dtype == torch.float16
+        assert autocast_dtype == torch.float16
+
+    def test_invalid_precision_raises(self):
+        from CorridorKeyModule.inference_engine import CorridorKeyEngine
+
+        engine = object.__new__(CorridorKeyEngine)
+        engine.device = torch.device("cpu")
+        engine.precision = "fp8"
+        with pytest.raises(ValueError, match="Unknown precision"):
+            CorridorKeyEngine._resolve_precision(engine)
